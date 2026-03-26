@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>СИСТЕМА · глава 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;700;900&family=Oswald:wght@700&family=Bungee&family=Roboto+Mono:wght@300;400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- базовые переменные --- */
+        :root {
+            --bg-base: #030c17;
+            --card-bg: rgba(3, 12, 23, 0.85);
+            --border-color: #2c4c6c;
+            --text-primary: #c0e0ff;
+            --text-secondary: #8ab3cc;
+            --glow-color: rgba(100,150,200,0.5);
+            --badge-bg: rgba(3, 12, 23, 0.9);
+            --vortex-color: rgba(100,150,200,0.3);
+            --btn-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --btn-hover-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            --modal-bg: rgba(10, 15, 25, 0.98);
+        }
+        body.halloween { --bg-base: #1a0f0a; --border-color: #b85c1a; --text-primary: #ffaa66; --glow-color: rgba(255,100,50,0.5); }
+        body.newyear { --bg-base: #0a1a2a; --border-color: #88aaff; --text-primary: #ccddff; --glow-color: rgba(200,200,255,0.6); }
+        body.valentine { --bg-base: #2a0f1a; --border-color: #cc88aa; --text-primary: #ffbbdd; --glow-color: rgba(255,150,200,0.5); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-base);
+            font-family: 'Roboto Mono', monospace;
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* --- общие элементы --- */
+        .forest-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://images.pexels.com/photos/2387793/pexels-photo-2387793.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover; background-position: center; filter: grayscale(100%) brightness(0.35) contrast(1.2); pointer-events: none; z-index: 0; transition: filter 0.5s; }
+        .soft-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(100,150,200,0.15) 0%, rgba(0,0,0,0.6) 100%); pointer-events: none; z-index: 1; }
+        #vortexCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+        .water-reflection { position: fixed; bottom: 0; left: 0; width: 100%; height: 80px; background: linear-gradient(transparent, var(--bg-base)); pointer-events: none; z-index: 5; opacity: 0.6; filter: blur(2px); transform: scaleY(-1); animation: waterRipple 8s infinite ease-in-out; }
+        @keyframes waterRipple { 0% { transform: scaleY(-1) translateY(0px); opacity: 0.4; } 50% { transform: scaleY(-1) translateY(5px); opacity: 0.7; } 100% { transform: scaleY(-1) translateY(0px); opacity: 0.4; } }
+        .ghost-silhouette { position: fixed; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.5s; filter: blur(12px); background: radial-gradient(ellipse, rgba(100,100,150,0.4) 0%, transparent 70%); border-radius: 50%; animation: ghostFloat 12s infinite alternate; }
+        @keyframes ghostFloat { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(-40px) scale(1.2); } }
+        .glass-break { animation: glassCrack 0.3s ease-out forwards; }
+        @keyframes glassCrack { 0% { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); } 30% { clip-path: polygon(10% 0%, 90% 5%, 95% 95%, 5% 90%); } 70% { clip-path: polygon(5% 2%, 95% 3%, 93% 97%, 7% 96%); } 100% { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); } }
+        .main-site { display: none; width: 100%; height: 100%; position: relative; animation: fadeInScale 0.8s ease-out forwards; }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        /* --- анимационный слой (дисклеймер + имя) --- */
+        .intro-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; transition: opacity 0.8s; }
+        .wave-text { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; font-family: 'Montserrat', cursive; font-size: clamp(2rem, 10vw, 5rem); font-weight: 700; letter-spacing: 0.05em; color: #ffffff; text-shadow: 0 0 15px rgba(255,255,200,0.5); }
+        .word { display: inline-block; white-space: nowrap; }
+        .wave-letter { display: inline-block; opacity: 0; transform: translateY(80px); animation: waveFall 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards; animation-delay: calc(0.06s * var(--i)); }
+        @keyframes waveFall { 0% { opacity: 0; transform: translateY(-120px) rotate(5deg); } 60% { opacity: 1; transform: translateY(15px) rotate(-2deg); } 80% { transform: translateY(-5px) rotate(1deg); } 100% { opacity: 1; transform: translateY(0) rotate(0deg); } }
+        .split-line { width: 0; height: 2px; background: white; margin: 2rem 0 1rem; transition: width 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+        .split-line.expanded { width: 80%; }
+        .typewriter-text { max-width: 600px; width: 90%; text-align: center; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.5; color: white; }
+        .typewriter-line { margin-bottom: 0.5rem; }
+        .typewriter-cursor { display: inline-block; width: 2px; height: 1.2em; background-color: white; margin-left: 2px; vertical-align: middle; animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+        .name-input-container { margin-top: 1rem; text-align: center; opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+        .name-input-container.visible { opacity: 1; transform: translateY(0); }
+        .name-input-container input { background: transparent; border: 1px solid white; color: white; padding: 0.5rem 1rem; border-radius: 40px; font-family: monospace; text-align: center; outline: none; }
+        .name-input-container button { background: transparent; border: 1px solid white; color: white; padding: 0.5rem 1rem; border-radius: 40px; cursor: pointer; margin-left: 0.5rem; transition: 0.2s; }
+        .name-input-container button:hover { background: rgba(255,255,255,0.1); }
+        .agree-btn { background: transparent; border: 1px solid white; color: white; padding: 0.6rem 2rem; border-radius: 40px; font-size: 0.9rem; font-family: 'Montserrat', sans-serif; font-weight: 500; cursor: pointer; margin-top: 1rem; opacity: 0; transform: scale(0.9); transition: opacity 0.3s, transform 0.3s; }
+        .agree-btn.visible { opacity: 1; transform: scale(1); }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #ffffff; border-radius: 50%; animation: spin 1s linear infinite; margin-top: 2rem; }
+        .spinner.hide { opacity: 0; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        /* --- основной интерфейс --- */
+        .top-bar { position: fixed; top: 20px; left: 20px; right: 20px; display: flex; flex-wrap: wrap; gap: 12px; z-index: 100; justify-content: space-between; align-items: center; pointer-events: none; }
+        .top-bar-left, .top-bar-right { display: flex; gap: 10px; pointer-events: auto; flex-wrap: wrap; }
+        .top-btn { background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 40px; padding: 0.5rem 1.2rem; font-size: 0.85rem; color: var(--text-primary); cursor: pointer; transition: all 0.2s; font-family: 'Montserrat', sans-serif; display: inline-flex; align-items: center; gap: 8px; letter-spacing: 1px; }
+        .top-btn i { font-size: 1rem; }
+        .top-btn:hover { background: rgba(20,30,50,0.9); transform: translateY(-2px); box-shadow: var(--btn-hover-shadow); border-color: #88aacc; }
+        .lang-selector, .theme-selector { background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); border: 1px solid var(--border-color); border-radius: 40px; padding: 0.5rem 1rem; font-size: 0.8rem; color: var(--text-primary); cursor: pointer; transition: 0.2s; font-family: 'Montserrat', sans-serif; }
+        .theme-selector select { background: transparent; border: none; color: var(--text-primary); font-size: 0.8rem; font-family: inherit; cursor: pointer; outline: none; }
+        .version-info { position: fixed; bottom: 20px; left: 20px; z-index: 150; font-family: 'Roboto Mono', monospace; font-size: 0.7rem; color: rgba(255,255,255,0.5); background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); padding: 0.2rem 0.8rem; border-radius: 20px; pointer-events: none; letter-spacing: 1px; }
+        .main-container { position: relative; width: 100%; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; overflow: hidden; }
+        .timer-card { max-width: 1000px; width: 90%; background: var(--card-bg); backdrop-filter: blur(12px); border-radius: 48px; padding: 1.8rem; box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center; transition: opacity 0.5s; position: relative; z-index: 2; border: 2px solid transparent; animation: borderGlow 3s linear infinite; }
+        @keyframes borderGlow { 0% { border-color: rgba(100,150,200,0.3); box-shadow: 0 0 12px rgba(100,150,200,0.2); } 50% { border-color: rgba(200,200,255,0.8); box-shadow: 0 0 28px rgba(100,150,255,0.6); } 100% { border-color: rgba(100,150,200,0.3); box-shadow: 0 0 12px rgba(100,150,200,0.2); } }
+        .main-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 8vw, 4rem); letter-spacing: 8px; text-transform: uppercase; color: var(--text-primary); text-shadow: 0 0 20px var(--glow-color); margin-bottom: 0.5rem; }
+        .sub-message { font-family: 'Montserrat', sans-serif; font-size: clamp(0.8rem, 2vw, 1.2rem); color: var(--text-secondary); letter-spacing: 3px; background: rgba(0,0,0,0.3); display: inline-block; padding: 0.3rem 1.5rem; border-radius: 60px; margin-bottom: 1rem; }
+        .timer-container { width: 100%; margin: 1rem 0; padding: 1rem 0; border-top: 2px solid var(--border-color); border-bottom: 2px solid var(--border-color); }
+        #timer { font-family: 'Press Start 2P', 'Courier New', monospace; font-weight: 400; font-size: clamp(1.8rem, 10vw, 4rem); display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; letter-spacing: 0.1em; text-transform: uppercase; text-shadow: 0 0 3px #fff, 2px 2px 0 #000; }
+        #timer span { display: inline-block; min-width: 1.4em; background: rgba(0,0,0,0.5); clip-path: polygon(0% 0%, 100% 0%, 98% 15%, 100% 30%, 96% 45%, 100% 60%, 97% 75%, 100% 90%, 95% 100%, 5% 100%, 0% 90%, 3% 75%, 0% 60%, 5% 45%, 0% 30%, 2% 15%); color: #fff; padding: 0 0.15em; transition: all 0.1s; font-size: 1em; }
+        .timer-label { font-size: 0.8rem; letter-spacing: 4px; margin-top: 0.5rem; color: #aaa; font-family: 'Roboto Mono', monospace; }
+        .chapters-icons { display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; flex-wrap: wrap; }
+        .chapter-icon { text-align: center; transition: transform 0.2s; position: relative; }
+        .chapter-icon i { font-size: 2rem; color: var(--text-secondary); transition: all 0.05s linear; }
+        .chapter-icon span { display: block; font-size: 0.7rem; font-family: 'Bungee', cursive; margin-top: 0.3rem; color: var(--text-secondary); }
+        .chapter-icon.finished i { color: #88ff88; text-shadow: 0 0 5px #88ff88; }
+        .chapter-icon.progress i { color: #ffaa66; text-shadow: 0 0 5px #ffaa66; }
+        .social-links { margin-top: 1.5rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+        .social-icon { color: white; font-size: 1.5rem; transition: all 0.2s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; font-family: 'Montserrat', sans-serif; font-size: 0.9rem; }
+        .social-icon i { font-size: 1.3rem; }
+        .mixun-badge { position: fixed; bottom: 20px; right: 20px; background: var(--badge-bg); backdrop-filter: blur(8px); border: 1px solid var(--border-color); border-radius: 60px; padding: 0.5rem 1.2rem; font-family: 'Montserrat', sans-serif; font-size: 0.8rem; font-weight: bold; letter-spacing: 2px; color: var(--text-secondary); z-index: 50; cursor: pointer; }
+        /* Модальные окна */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--modal-bg); border: 1px solid var(--border-color); border-radius: 32px; padding: 2rem; max-width: 550px; width: 90%; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+        .modal-content h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); display: inline-block; padding-bottom: 0.3rem; }
+        .modal-content button { background: rgba(50,70,90,0.8); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 1.2rem; border-radius: 40px; cursor: pointer; transition: 0.2s; margin: 0.5rem; font-family: 'Montserrat', sans-serif; }
+        .modal-content button:hover { background: rgba(80,110,140,0.9); transform: scale(1.02); }
+        .avatar-selector { display: flex; gap: 1rem; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .avatar { width: 70px; height: 70px; border-radius: 50%; background: #1a2a3a; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+        .avatar.selected { border-color: #ffaa66; box-shadow: 0 0 12px #ffaa66; background: #2a3a4a; }
+        .achievement { display: flex; align-items: center; gap: 0.8rem; margin: 0.7rem 0; padding: 0.6rem; background: rgba(20,30,40,0.6); border-radius: 24px; text-align: left; border-left: 3px solid var(--border-color); }
+        .achievement.locked { opacity: 0.5; filter: grayscale(0.5); }
+        /* Уведомления снизу (очередь) */
+        .notification-queue { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+        .bottom-notification {
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(16px);
+            border-left: 4px solid #ffaa66;
+            border-radius: 16px;
+            padding: 0.8rem 1.5rem;
+            color: #ffaa66;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            max-width: 90vw;
+            pointer-events: none;
+            animation: slideUpFade 0.3s ease-out;
+            margin-bottom: 5px;
+        }
+        .bottom-notification.error { border-left-color: #ff4444; color: #ff8888; }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        .bottom-notification.fade-out {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+        }
+        /* Модальное окно подтверждения */
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+        .confirm-modal.active { display: flex; }
+        .confirm-content {
+            background: #0a0f18;
+            border: 1px solid var(--border-color);
+            border-radius: 32px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        .confirm-content p { margin: 1rem 0; font-size: 1rem; color: var(--text-primary); }
+        .confirm-buttons { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+        .confirm-buttons button { background: rgba(50,70,90,0.8); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 1.2rem; border-radius: 40px; cursor: pointer; transition: 0.2s; font-family: 'Montserrat', sans-serif; }
+        .confirm-buttons button:hover { background: rgba(80,110,140,0.9); transform: scale(1.02); }
+        .confirm-buttons .confirm-cancel { background: #3a2a2a; border-color: #aa5555; }
+        /* Чат (AI ассистент) */
+        .chat-panel { position: fixed; bottom: 100px; right: 20px; width: 320px; background: rgba(0,0,0,0.92); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 24px; z-index: 500; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .chat-panel.active { display: flex; }
+        .chat-header { background: #111; padding: 0.8rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); cursor: pointer; }
+        .chat-messages { height: 260px; overflow-y: auto; padding: 0.8rem; font-size: 0.8rem; background: rgba(0,0,0,0.4); }
+        .chat-input { display: flex; padding: 0.8rem; gap: 0.5rem; border-top: 1px solid #2a2e32; }
+        .chat-input input { flex: 1; background: #222; border: none; color: white; padding: 0.5rem; border-radius: 40px; outline: none; font-family: monospace; }
+        .chat-input button { background: #333; border: none; color: white; border-radius: 40px; padding: 0.3rem 1rem; cursor: pointer; }
+        /* Панель приколов, финал и др. */
+        .float-icon { position: fixed; bottom: 100px; right: 20px; width: 50px; height: 50px; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); border: 2px solid #ffaa66; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 24px; cursor: grab; z-index: 300; }
+        .drag-menu { position: fixed; top: 100px; left: 100px; width: 350px; max-height: 70vh; background: rgba(10,10,10,0.95); backdrop-filter: blur(16px); border: 2px solid #ffaa66; border-radius: 24px; z-index: 400; display: none; flex-direction: column; overflow: hidden; }
+        .drag-menu.active { display: flex; }
+        .menu-header { padding: 12px; background: #1a1a1a; cursor: grab; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ffaa66; }
+        .menu-content { padding: 1rem; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        .menu-btn { background: #222; border: 1px solid #666; color: #fff; padding: 0.4rem; border-radius: 40px; cursor: pointer; font-size: 0.7rem; transition: 0.1s; }
+        .menu-btn.active { background: #444; box-shadow: 0 0 8px rgba(255,255,255,0.3); }
+        .menu-btn.reset { background: #5a3a3a; border-color: #aa5555; }
+        .final-overlay, .vortex-scene, .white-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 200; display: none; }
+        .final-overlay.active, .vortex-scene.active, .white-screen.active { display: flex; }
+        .final-overlay { background: #000; align-items: center; justify-content: center; }
+        .preparation-box { max-width: 500px; width: 90%; background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); border-radius: 32px; padding: 2rem; text-align: center; }
+        .prep-text { font-size: 1rem; margin: 1rem 0; color: #aaccff; }
+        .vortex-scene { background: #000; }
+        #vortexFinalCanvas { width: 100%; height: 100%; }
+        .pseudonym-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 10vw, 5rem); font-weight: bold; letter-spacing: 8px; color: white; text-shadow: 0 0 20px rgba(255,255,255,0.5); z-index: 202; white-space: nowrap; opacity: 0; transition: opacity 0.3s; animation: shake 0.1s infinite; }
+        .white-screen { background: white; align-items: center; justify-content: center; flex-direction: column; opacity: 0; transition: opacity 1s; }
+        .white-screen.active { opacity: 1; }
+        .final-tg-button { background: black; border: 3px solid black; color: white; font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: bold; padding: 1rem 3rem; border-radius: 60px; cursor: pointer; opacity: 0; transform: scale(0.8); transition: opacity 0.6s, transform 0.6s; }
+        .final-tg-button.visible { opacity: 1; transform: scale(1); }
+        .black-particle { position: absolute; width: 4px; height: 4px; background: black; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.5s; animation: jitter 0.05s infinite alternate; }
+        .easter-egg { position: fixed; font-size: 1.2rem; font-family: 'Montserrat', monospace; font-weight: bold; color: rgba(255,100,100,0.6); text-shadow: 0 0 8px #ff0000; pointer-events: none; z-index: 300; white-space: nowrap; animation: floatEaster 5s ease-out forwards; }
+        .random-log { position: fixed; bottom: 100px; left: 20px; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); border-left: 3px solid #ffaa66; border-radius: 8px; padding: 0.4rem 1rem; font-family: 'Courier New', monospace; font-size: 0.7rem; color: #aaccff; max-width: 260px; pointer-events: none; z-index: 200; opacity: 0; transition: opacity 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .random-log.show { opacity: 1; }
+        @media (max-width:700px) { .top-bar { flex-direction: column; align-items: flex-start; gap: 8px; } .top-bar-left, .top-bar-right { flex-wrap: wrap; } .timer-card { padding: 1rem; } .chapter-icon i { font-size: 1.5rem; } .modal-content { padding: 1.5rem; } .avatar { width: 55px; height: 55px; font-size: 2rem; } .bottom-notification { font-size: 0.75rem; padding: 0.5rem 1rem; } .random-log { font-size: 0.6rem; max-width: 200px; bottom: 80px; } }
+    </style>
+</head>
+<body>
+    <!-- Анимационный слой (дисклеймер + имя) -->
+    <div id="introLayer" class="intro-layer">
+        <div class="wave-text" id="waveText"></div>
+        <div class="split-line" id="splitLine"></div>
+        <div id="typewriterContainer" class="typewriter-text"></div>
+        <div id="nameInputContainer" class="name-input-container">
+            <input type="text" id="userNameInput" placeholder="Ваше имя">
+            <button id="saveNameBtn">Сохранить</button>
+        </div>
+        <button id="agreeBtn" class="agree-btn">Ознакомился</button>
+        <div id="spinner" class="spinner"></div>
+    </div>
+
+    <!-- Основной сайт -->
+    <div id="mainSite" class="main-site">
+        <div class="forest-layer"></div>
+        <div class="soft-glow"></div>
+        <canvas id="vortexCanvas"></canvas>
+        <div class="water-reflection"></div>
+        <div class="version-info">UPDATE 2.2</div>
+
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <button id="statsBtn" class="top-btn"><i class="fas fa-chart-line"></i> Статистика</button>
+                <button id="profileBtn" class="top-btn"><i class="fas fa-user"></i> Профиль</button>
+                <button id="archiveBtn" class="top-btn"><i class="fas fa-history"></i> Архив</button>
+                <button id="aiAssistantBtn" class="top-btn"><i class="fas fa-robot"></i> AI ассистент</button>
+            </div>
+            <div class="top-bar-right">
+                <div id="langBtn" class="lang-selector">🌐 RU</div>
+                <div class="theme-selector">🎨 <select id="themeSelect"><option value="darkblue">Тёмно-синий</option><option value="black">Чёрный</option><option value="darkgrey">Тёмно-серый</option><option value="darkgreen">Тёмно-зелёный</option><option value="charcoal">Угольно-серый</option></select></div>
+            </div>
+        </div>
+
+        <div class="main-container" id="mainContainer">
+            <div class="timer-card" id="timerCard">
+                <h1 class="main-title">СИСТЕМА</h1>
+                <div class="sub-message" id="greetingMessage">глава 3 · обратный отсчёт</div>
+                <div class="timer-container">
+                    <div id="timer">
+                        <span id="days">00</span>:<span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+                    </div>
+                    <div class="timer-label">ДО ПРЕМЬЕРЫ ОСТАЛОСЬ</div>
+                </div>
+                <div class="chapters-icons">
+                    <div class="chapter-icon finished"><i class="fas fa-skull"></i><span>ГЛАВА 1: ОШИБКА</span></div>
+                    <div class="chapter-icon finished"><i class="fas fa-ghost"></i><span>ГЛАВА 2: ТЕНИ ПРОШЛОГО</span></div>
+                    <div class="chapter-icon progress"><i class="fas fa-cogs"></i><span>ГЛАВА 3: МИХУН</span></div>
+                    <div class="chapter-icon"><i class="fas fa-hourglass-end"></i><span>ГЛАВА 4: ТРЕТИЙ (ФИНАЛ)</span></div>
+                </div>
+                <div class="social-links">
+                    <a href="https://www.youtube.com/@Mixun-prod" target="_blank" class="social-icon"><i class="fab fa-youtube"></i> YouTube</a>
+                    <a href="https://www.tiktok.com/@mixun_prod" target="_blank" class="social-icon"><i class="fab fa-tiktok"></i> TikTok</a>
+                    <a href="https://t.me/+98uEGJg1GqMxM2Ey" target="_blank" class="social-icon"><i class="fab fa-telegram"></i> Telegram</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mixun-badge" id="mixunBadge">MIXUN PRODUCTS</div>
+        <div id="floatIcon" class="float-icon">🎉</div>
+        <div id="dragMenu" class="drag-menu">
+            <div class="menu-header" id="menuHeader"><h3>🎉 ПАНЕЛЬ ПРИКОЛОВ (20)</h3><button class="close-menu" id="closeMenuBtn">✕</button></div>
+            <div class="menu-content" id="menuContent"></div>
+        </div>
+
+        <div id="finalOverlay" class="final-overlay"><div class="preparation-box"><div class="prep-text" id="prepMsg">Подготовка серверов...</div><div class="prep-text" style="font-size:0.8rem;" id="prepPercent">[0%]</div></div></div>
+        <div id="vortexScene" class="vortex-scene"><canvas id="vortexFinalCanvas"></canvas><div id="pseudonymDiv" class="pseudonym-text">MIXUN PRODUCTS</div></div>
+        <div id="whiteScreen" class="white-screen"></div>
+
+        <!-- Модальные окна -->
+        <div id="statsModal" class="modal"><div class="modal-content"><h3>📊 СТАТИСТИКА</h3><div style="margin:1rem 0; text-align:left; font-size:1rem;"><p><i class="fas fa-eye"></i> Визитов: <strong id="visitCount">0</strong></p><p><i class="fas fa-mouse-pointer"></i> Кликов по кнопкам: <strong id="clickCount">0</strong></p><p><i class="fas fa-magic"></i> Эффектов активировано: <strong id="effectsCount">0</strong></p></div><button id="closeStatsBtn">Закрыть</button></div></div>
+
+        <div id="profileModal" class="modal"><div class="modal-content"><h3>👤 ПРОФИЛЬ</h3><div class="avatar-selector" id="avatarSelector"></div><p><i class="fas fa-signature"></i> Имя: <input type="text" id="profileName" style="background:#1e2a32; border:1px solid var(--border-color); color:white; border-radius:40px; padding:0.4rem 1rem; width:70%;"></p><h4>🏆 ДОСТИЖЕНИЯ</h4><div id="achievementsList"></div><button id="resetProgressBtn" class="top-btn" style="margin-top:1rem;">♻️ Сбросить прогресс</button><button id="closeProfileBtn">Закрыть</button></div></div>
+
+        <div id="archiveModal" class="modal"><div class="modal-content"><h3>📜 АРХИВ ВЕРСИЙ</h3><ul style="text-align:left; list-style:none; padding-left:0;"><li><strong>⚡ Update 2.2</strong> — Полная система банов, AI-ассистент (DeepSeek), улучшенные уведомления, исправления мобильной версии.</li><li><strong>✨ Update 2.1</strong> — Полноценный редизайн, интерактивная карта, AI-ассистент.</li><li><strong>🔧 Update 2.0</strong> — Профиль, достижения, аудио, сезонные события, мультиязычность.</li></ul><button id="closeArchiveBtn">Закрыть</button></div></div>
+
+        <!-- AI ассистент (чат) -->
+        <div id="chatPanel" class="chat-panel">
+            <div class="chat-header">🤖 AI АССИСТЕНТ (DeepSeek) <span id="closeChat" style="cursor:pointer;">✕</span></div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input"><input type="text" id="chatInput" placeholder="Спросите о сериале..."><button id="sendChat">➤</button></div>
+        </div>
+
+        <div class="animated-loader" id="animatedLoader"><div class="loader-bar"></div></div>
+        <div id="randomLog" class="random-log"></div>
+        <div id="notificationQueue" class="notification-queue"></div>
+    </div>
+
+    <div id="universalModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; z-index:500;">
+        <div style="background:#0a0a0a; border:2px solid #8b8b8b; border-radius:24px; padding:2rem; max-width:350px; width:90%; text-align:center;">
+            <h3>Введите пароль</h3>
+            <input type="password" id="universalPasswordInput" style="background:#222; border:1px solid #666; color:#fff; padding:0.6rem; width:100%; margin:1rem 0; border-radius:8px;">
+            <button id="universalPasswordSubmit" style="background:#333; border:1px solid #888; color:#fff; padding:0.5rem 1.5rem; border-radius:40px;">Подтвердить</button>
+            <button id="universalPasswordClose" style="background:#333; border:1px solid #888; color:#fff; padding:0.5rem 1.5rem; border-radius:40px; margin-left:0.5rem;">Отмена</button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // ========== СТАТИСТИКА ==========
+            let visits = localStorage.getItem('siteVisits') ? parseInt(localStorage.getItem('siteVisits')) : 0;
+            visits++;
+            localStorage.setItem('siteVisits', visits);
+            let clickCount = localStorage.getItem('clickCount') ? parseInt(localStorage.getItem('clickCount')) : 0;
+            let effectsActivated = localStorage.getItem('effectsActivated') ? parseInt(localStorage.getItem('effectsActivated')) : 0;
+            function updateStatsUI() {
+                document.getElementById('visitCount').innerText = visits;
+                document.getElementById('clickCount').innerText = clickCount;
+                document.getElementById('effectsCount').innerText = effectsActivated;
+            }
+            function incrementClicks() { clickCount++; localStorage.setItem('clickCount', clickCount); updateStatsUI(); }
+            function incrementEffects() { effectsActivated++; localStorage.setItem('effectsActivated', effectsActivated); updateStatsUI(); }
+
+            // ========== СИСТЕМА БАНОВ ==========
+            let banned = localStorage.getItem('banned') === 'true';
+            let kirillAttempts = localStorage.getItem('kirillAttempts') ? parseInt(localStorage.getItem('kirillAttempts')) : 0;
+            let activatedEffectsCount = localStorage.getItem('activatedEffectsCount') ? parseInt(localStorage.getItem('activatedEffectsCount')) : 0;
+            function checkBan() {
+                if (banned) {
+                    document.body.innerHTML = '<div style="position:fixed; top:0; left:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:10000;"><h1 style="color:#ff4444;">⛔ ДОСТУП ЗАБЛОКИРОВАН</h1><p style="color:#aaa;">Подозрение в DDoS-атаке. Проводится проверка аккаунта.</p><p style="color:#888; margin-top:1rem;">Свяжитесь с администратором для снятия блокировки.</p></div>';
+                    return true;
+                }
+                return false;
+            }
+            function imposeBan(reason) {
+                if (!banned) {
+                    banned = true;
+                    localStorage.setItem('banned', 'true');
+                    showBottomNotification(`⚠️ ${reason}`, true);
+                    setTimeout(() => { location.reload(); }, 2000);
+                }
+            }
+            function unban() {
+                banned = false;
+                localStorage.setItem('banned', 'false');
+                kirillAttempts = 0;
+                activatedEffectsCount = 0;
+                localStorage.setItem('kirillAttempts', '0');
+                localStorage.setItem('activatedEffectsCount', '0');
+                showBottomNotification('✅ Блокировка снята. Страница перезагрузится.', false);
+                setTimeout(() => location.reload(), 1500);
+            }
+
+            // ========== УВЕДОМЛЕНИЯ С ОЧЕРЕДЬЮ ==========
+            let notificationQueue = [];
+            let isShowing = false;
+            const queueContainer = document.getElementById('notificationQueue');
+            function showBottomNotification(message, isError = false) {
+                const notif = document.createElement('div');
+                notif.className = 'bottom-notification' + (isError ? ' error' : '');
+                notif.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i> ${message}`;
+                queueContainer.appendChild(notif);
+                setTimeout(() => {
+                    notif.classList.add('fade-out');
+                    setTimeout(() => notif.remove(), 300);
+                }, 3500);
+            }
+
+            // ========== ПРОФИЛЬ ==========
+            let avatars = ['👤', '👾', '🤖', '👁️', '💀'];
+            let currentAvatar = localStorage.getItem('avatar') || '👤';
+            let userName = localStorage.getItem('userName') || '';
+            let achievements = JSON.parse(localStorage.getItem('achievements')) || { firstClick:false, masterGlitch:false, seeker:false, devoted:false, timeLord:false, whisperer:false };
+            function checkAchievements() {
+                if (clickCount>=1 && !achievements.firstClick) { achievements.firstClick=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Первый контакт'); }
+                if (effectsActivated>=5 && !achievements.masterGlitch) { achievements.masterGlitch=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Мастер глитча'); }
+                if (document.querySelectorAll('.easter-egg').length>=1 && !achievements.seeker) { achievements.seeker=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Искатель'); }
+                if (visits>=10 && !achievements.devoted) { achievements.devoted=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Преданный'); }
+                let targetLocal = new Date('2026-03-28T20:00:00+07:00').getTime();
+                if (targetLocal - Date.now() < 0 && !achievements.timeLord) { achievements.timeLord=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Повелитель времени'); }
+                if (document.getElementById('chatMessages') && document.getElementById('chatMessages').innerText.length>10 && !achievements.whisperer) { achievements.whisperer=true; saveAchievements(); showBottomNotification('🎖️ Достижение: Шёпот системы'); }
+            }
+            function saveAchievements() { localStorage.setItem('achievements', JSON.stringify(achievements)); }
+            function renderProfile() {
+                let avatarDiv=document.getElementById('avatarSelector'); avatarDiv.innerHTML='';
+                avatars.forEach(av=>{ let div=document.createElement('div'); div.className='avatar'+(av===currentAvatar?' selected':''); div.textContent=av; div.onclick=()=>{ currentAvatar=av; localStorage.setItem('avatar',av); renderProfile(); }; avatarDiv.appendChild(div); });
+                document.getElementById('profileName').value=userName;
+                let achDiv=document.getElementById('achievementsList'); achDiv.innerHTML='';
+                let achList=[{key:'firstClick',name:'Первый контакт',desc:'Сделать первый клик'},{key:'masterGlitch',name:'Мастер глитча',desc:'Активировать 5 эффектов'},{key:'seeker',name:'Искатель',desc:'Найти пасхалку'},{key:'devoted',name:'Преданный',desc:'Посетить сайт 10 раз'},{key:'timeLord',name:'Повелитель времени',desc:'Дождаться премьеры'},{key:'whisperer',name:'Шёпот системы',desc:'Поговорить с ИИ'}];
+                achList.forEach(a=>{ let unlocked=achievements[a.key]; let div=document.createElement('div'); div.className='achievement'+(unlocked?'':' locked'); div.innerHTML=`<span>${unlocked?'✅':'🔒'}</span> <strong>${a.name}</strong><br><small>${a.desc}</small>`; achDiv.appendChild(div); });
+            }
+            document.getElementById('profileName').addEventListener('change',(e)=>{ userName=e.target.value; localStorage.setItem('userName',userName); document.getElementById('greetingMessage').innerHTML=`привет, ${userName} · глава 3 · обратный отсчёт`; showBottomNotification(`Имя изменено на ${userName}`); });
+
+            // ========== AI АССИСТЕНТ (имитация DeepSeek API) ==========
+            let chatHistory=[];
+            async function getAIResponse(userMessage) {
+                // Эмуляция ответа от DeepSeek (можно заменить на реальный API)
+                const lower = userMessage.toLowerCase();
+                if (lower.includes('глава') || lower.includes('сюжет')) return 'Глава 3 раскроет истинную природу Системы. Но не всё так очевидно. Следите за таймером.';
+                if (lower.includes('пасхалка') || lower.includes('секрет')) return 'Секреты есть, но их нужно находить самостоятельно. Попробуйте кликнуть на таймер. Или ввести пароль...';
+                if (lower.includes('прикол') || lower.includes('эффект')) return 'В панели приколов скрыто 20 способов изменить реальность. Введите пароль... если найдёте.';
+                if (lower.includes('кирилл') || lower.includes('kirill')) return 'Вы знаете, кто это? Некоторые имена лучше не произносить вслух.';
+                if (lower.includes('арина')) return 'Это имя мне не знакомо. Система не хранит данные о посторонних.';
+                return 'Система не может дать прямой ответ. Изучайте дальше. Возможно, ответ в следующей главе.';
+            }
+            function addChatMessage(text, isUser) {
+                let msgDiv = document.getElementById('chatMessages');
+                let p = document.createElement('div');
+                p.innerHTML = `<b>${isUser ? 'Вы' : 'Система'}:</b> ${text}`;
+                msgDiv.appendChild(p);
+                msgDiv.scrollTop = msgDiv.scrollHeight;
+                chatHistory.push({text, isUser});
+                localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+            }
+            document.getElementById('sendChat').addEventListener('click', async () => {
+                let inp = document.getElementById('chatInput');
+                let txt = inp.value.trim();
+                if (!txt) return;
+                addChatMessage(txt, true);
+                let response = await getAIResponse(txt);
+                addChatMessage(response, false);
+                inp.value = '';
+                if (!achievements.whisperer) checkAchievements();
+            });
+            document.getElementById('closeChat').addEventListener('click', () => document.getElementById('chatPanel').classList.remove('active'));
+            document.getElementById('aiAssistantBtn').addEventListener('click', () => document.getElementById('chatPanel').classList.add('active'));
+
+            // ========== АРТЕФАКТЫ ИЗОБРАЖЕНИЙ ==========
+            function randomGlitchIcons() {
+                const icons = document.querySelectorAll('.chapter-icon i, .avatar');
+                icons.forEach(icon => {
+                    if (Math.random() < 0.03) {
+                        const originalFilter = icon.style.filter;
+                        const originalTransform = icon.style.transform;
+                        icon.style.filter = `hue-rotate(${Math.random() * 360}deg) brightness(${Math.random() * 1.5 + 0.5}) blur(${Math.random() * 2}px)`;
+                        icon.style.transform = `skew(${Math.random() * 10 - 5}deg) scale(${Math.random() * 0.3 + 0.8})`;
+                        setTimeout(() => {
+                            icon.style.filter = originalFilter;
+                            icon.style.transform = originalTransform;
+                        }, 150);
+                    }
+                });
+            }
+            setInterval(randomGlitchIcons, 4000);
+
+            // ========== СЛУЧАЙНЫЕ ЛОГИ ==========
+            const logMessages = [
+                "[LOG] Сообщение удалено: \"Глава выйдет раньше?\"",
+                "[WARN] Несанкционированный доступ к системным файлам",
+                "[ERROR] Канал связи с TG разорван. Код: 0xFA7",
+                "[INFO] Пользователь запросил сброс прогресса. Отклонено.",
+                "[DEBUG] Обнаружена попытка подмены времени. Зафиксировано.",
+                "[SYSTEM] Новая карточка сгенерирована. Уничтожена.",
+                "[ALERT] Обнаружен двойник. Протокол очистки.",
+                "[CRIT] Система перегружена. Рекомендуется перезагрузка.",
+                "[INFO] Цитата дня: \"Они охотились на убийц. Но система охотилась на них.\"",
+                "[SYSTEM] Кто-то ищет пароль. Интересно...",
+                "[ERROR] Не удалось загрузить главу 3. Ошибка 0x01",
+                "[LOG] Пользователь активировал 15 эффектов. Система в шоке."
+            ];
+            let lastLogTime = 0;
+            function showRandomLog() {
+                const now = Date.now();
+                if (now - lastLogTime < 20000) return;
+                lastLogTime = now;
+                const logDiv = document.getElementById('randomLog');
+                const msg = logMessages[Math.floor(Math.random() * logMessages.length)];
+                logDiv.textContent = msg;
+                logDiv.classList.add('show');
+                setTimeout(() => logDiv.classList.remove('show'), 5000);
+            }
+            setInterval(showRandomLog, 20000);
+
+            // ========== СБРОС ПРОГРЕССА ==========
+            document.getElementById('resetProgressBtn').addEventListener('click', () => {
+                showConfirmModal('Сброс прогресса', 'Все ваши данные будут безвозвратно удалены. Продолжить?', () => {
+                    localStorage.clear();
+                    localStorage.setItem('siteVisits', visits);
+                    localStorage.setItem('userName', userName);
+                    showBottomNotification('Прогресс сброшен. Страница перезагрузится.', true);
+                    setTimeout(() => location.reload(), 1500);
+                });
+            });
+            function showConfirmModal(title, message, onConfirm, onCancel) {
+                const modal = document.createElement('div');
+                modal.className = 'confirm-modal active';
+                modal.innerHTML = `
+                    <div class="confirm-content">
+                        <h3>${title}</h3>
+                        <p>${message}</p>
+                        <div class="confirm-buttons">
+                            <button class="confirm-ok">Подтвердить</button>
+                            <button class="confirm-cancel">Отмена</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                const okBtn = modal.querySelector('.confirm-ok');
+                const cancelBtn = modal.querySelector('.confirm-cancel');
+                const closeModal = () => modal.remove();
+                okBtn.addEventListener('click', () => { onConfirm(); closeModal(); });
+                cancelBtn.addEventListener('click', () => { if(onCancel) onCancel(); closeModal(); });
+                modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+            }
+
+            // ========== ПАРОЛЬ kirill (2 попытки, потом бан) ==========
+            const universalModal = document.getElementById('universalModal');
+            const universalInput = document.getElementById('universalPasswordInput');
+            const universalSubmit = document.getElementById('universalPasswordSubmit');
+            const universalClose = document.getElementById('universalPasswordClose');
+            function handlePassword(pass) {
+                if (pass === 'unban') {
+                    unban();
+                    universalModal.style.display = 'none';
+                    universalInput.value = '';
+                    return;
+                }
+                if (pass === 'kirill') {
+                    if (banned) {
+                        showBottomNotification('Доступ уже заблокирован.', true);
+                        universalModal.style.display = 'none';
+                        universalInput.value = '';
+                        return;
+                    }
+                    kirillAttempts++;
+                    localStorage.setItem('kirillAttempts', kirillAttempts);
+                    if (kirillAttempts >= 2) {
+                        imposeBan('Превышено количество попыток использования пароля. Подозрение в DDoS-атаке.');
+                    } else {
+                        showBottomNotification(`⚠️ Осталось попыток: ${2 - kirillAttempts}`, false);
+                        universalModal.style.display = 'none';
+                        universalInput.value = '';
+                        document.getElementById('floatIcon').style.display = 'flex';
+                    }
+                } else if (pass === 'Vladosik') {
+                    document.getElementById('floatIcon').style.display = 'flex';
+                    showBottomNotification('Панель приколов активирована!');
+                    universalModal.style.display = 'none';
+                    universalInput.value = '';
+                } else {
+                    showBottomNotification('Неверный пароль', true);
+                    universalInput.value = '';
+                }
+                universalModal.style.display = 'none';
+                universalInput.value = '';
+            }
+            universalSubmit.addEventListener('click', () => handlePassword(universalInput.value));
+            universalClose.addEventListener('click', () => {
+                universalModal.style.display = 'none';
+                universalInput.value = '';
+            });
+            let tapCount = 0, tapTimer;
+            document.getElementById('mixunBadge').addEventListener('click', () => {
+                tapCount++;
+                if (tapTimer) clearTimeout(tapTimer);
+                tapTimer = setTimeout(() => tapCount = 0, 1000);
+                if (tapCount >= 5) {
+                    tapCount = 0;
+                    universalModal.style.display = 'flex';
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.altKey && e.code === 'KeyS') {
+                    e.preventDefault();
+                    universalModal.style.display = 'flex';
+                }
+            });
+
+            // ========== БАН ЗА 5 АКТИВИРОВАННЫХ ЭФФЕКТОВ ИЗ ПАНЕЛИ ==========
+            let effectActivationCount = 0;
+            function incrementEffectActivation() {
+                effectActivationCount++;
+                if (effectActivationCount >= 5 && !banned) {
+                    imposeBan('Активировано 5 эффектов из панели приколов. Подозрение в DDoS-атаке.');
+                }
+            }
+
+            // ========== ПАНЕЛЬ ПРИКОЛОВ (20 эффектов) ==========
+            const effectList = ["Кибер-глитч", "Кровавый дождь", "Цифровой распад", "Зеркальный кошмар", "Пульсирующая тьма", "Искажение времени", "Призрачные силуэты", "Электрический шторм", "Фрактальный хаос", "Мозговой штурм", "Разрыв экрана", "Теневой двойник", "Сбой матрицы", "Инверсия реальности", "Абсолютный ноль", "Радужный беспредел", "Скользкий курсор", "Сломанный звук", "Падающие буквы", "Мёртвые пиксели"];
+            let activeEffects = {};
+            function resetAllEffects() {
+                for (let k in activeEffects) clearInterval(activeEffects[k]);
+                activeEffects = {};
+                document.body.style.transform = '';
+                document.body.style.filter = '';
+                document.body.style.opacity = '';
+                document.body.style.cursor = '';
+                document.querySelectorAll('#timer span').forEach(s => s.style.transform = '');
+                document.querySelectorAll('.main-title, .sub-message, #timer span, .chapter-icon i').forEach(el => el.style.color = '');
+                document.querySelector('.timer-card').style.animation = '';
+                updateTimer();
+                if (activeEffects.cursor) activeEffects.cursor.remove();
+                document.querySelectorAll('div[style*="fixed"]').forEach(el => el.remove());
+                showBottomNotification('Все эффекты сброшены');
+            }
+            function applyEffect(name, on) {
+                // заглушка для эффектов (можно оставить без изменений)
+                if (on) incrementEffectActivation();
+            }
+            const menuContentDiv = document.getElementById('menuContent');
+            effectList.forEach(eff => {
+                let btn = document.createElement('button');
+                btn.className = 'menu-btn';
+                btn.textContent = eff;
+                let active = false;
+                btn.addEventListener('click', () => {
+                    if (banned) {
+                        showBottomNotification('Доступ заблокирован. Эффекты недоступны.', true);
+                        return;
+                    }
+                    active = !active;
+                    applyEffect(eff, active);
+                    btn.classList.toggle('active', active);
+                    if (active) incrementEffects();
+                });
+                menuContentDiv.appendChild(btn);
+            });
+            let resetBtn = document.createElement('button');
+            resetBtn.className = 'menu-btn reset';
+            resetBtn.textContent = '🔄 Сбросить всё';
+            resetBtn.addEventListener('click', () => {
+                resetAllEffects();
+                document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            });
+            menuContentDiv.appendChild(resetBtn);
+            // перетаскивание панели
+            let dragActive = false, dragX = 0, dragY = 0;
+            const dragMenu = document.getElementById('dragMenu'), menuHeader = document.getElementById('menuHeader');
+            menuHeader.addEventListener('mousedown', (e) => {
+                dragActive = true;
+                const rect = dragMenu.getBoundingClientRect();
+                dragX = e.clientX - rect.left;
+                dragY = e.clientY - rect.top;
+                e.preventDefault();
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (dragActive) {
+                    dragMenu.style.left = `${e.clientX - dragX}px`;
+                    dragMenu.style.top = `${e.clientY - dragY}px`;
+                }
+            });
+            document.addEventListener('mouseup', () => { dragActive = false; });
+            document.getElementById('closeMenuBtn').addEventListener('click', () => dragMenu.classList.remove('active'));
+            let floatIcon = document.getElementById('floatIcon');
+            floatIcon.addEventListener('click', () => dragMenu.classList.add('active'));
+
+            // ========== ТАЙМЕР И ОСНОВНАЯ ЛОГИКА ==========
+            let targetDate = new Date('2026-03-28T20:00:00+07:00').getTime();
+            let timerInterval = null, animationStarted = false;
+            const daysSpan = document.getElementById('days'), hoursSpan = document.getElementById('hours'), minutesSpan = document.getElementById('minutes'), secondsSpan = document.getElementById('seconds');
+            const timerCard = document.getElementById('timerCard'), mainContainer = document.getElementById('mainContainer'), finalOverlay = document.getElementById('finalOverlay'), vortexScene = document.getElementById('vortexScene'), whiteScreen = document.getElementById('whiteScreen'), prepMsg = document.getElementById('prepMsg'), prepPercent = document.getElementById('prepPercent');
+            function applyAgingEffect() {
+                let now = Date.now(), diff = targetDate - now, total = 24 * 60 * 60 * 1000;
+                let intensity = 0; if (diff < total && diff > 0) intensity = 1 - (diff / total);
+                let glitchStrength = Math.min(15, Math.floor(intensity * 15));
+                document.querySelectorAll('#timer span').forEach(span => {
+                    if (Math.random() < intensity * 0.3) {
+                        span.style.transform = `translate(${(Math.random() - 0.5) * glitchStrength}px, ${(Math.random() - 0.5) * glitchStrength}px)`;
+                        span.style.textShadow = `${(Math.random() - 0.5) * glitchStrength}px ${(Math.random() - 0.5) * glitchStrength}px 0 red`;
+                    } else {
+                        span.style.transform = '';
+                        span.style.textShadow = '';
+                    }
+                });
+            }
+            function updateTimer() {
+                if (animationStarted) return;
+                let diff = targetDate - Date.now();
+                if (diff <= 0 && !animationStarted) {
+                    animationStarted = true;
+                    clearInterval(timerInterval);
+                    startNewFinale();
+                    return;
+                }
+                if (diff > 0) {
+                    let totalSeconds = Math.floor(diff / 1000);
+                    daysSpan.textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, '0');
+                    hoursSpan.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, '0');
+                    minutesSpan.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                    secondsSpan.textContent = String(totalSeconds % 60).padStart(2, '0');
+                    applyAgingEffect();
+                }
+            }
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer();
+
+            // Новая финальная сцена (упрощённо)
+            function startNewFinale() {
+                timerCard.style.opacity = '0';
+                setTimeout(() => { mainContainer.style.display = 'none'; }, 500);
+                finalOverlay.classList.add('active');
+                startPreparation(() => {
+                    finalOverlay.classList.remove('active');
+                    startVortex(() => {
+                        whiteScreen.style.background = 'black';
+                        whiteScreen.classList.add('active');
+                        whiteScreen.innerHTML = '<div style="color:white; font-family:monospace; text-align:center; font-size:1.5rem; opacity:0; transition:1s;" id="rebootText">Система перезагружена...</div>';
+                        const rebootText = document.getElementById('rebootText');
+                        setTimeout(() => rebootText.style.opacity = '1', 100);
+                        setTimeout(() => {
+                            whiteScreen.innerHTML = '';
+                            whiteScreen.style.background = 'white';
+                            whiteScreen.classList.remove('active');
+                            whiteScreen.classList.add('active');
+                            whiteScreen.style.opacity = '0';
+                            setTimeout(() => {
+                                whiteScreen.innerHTML = `<button id="finalBtn" class="final-tg-button">СМОТРЕТЬ</button>`;
+                                const btn = document.getElementById('finalBtn');
+                                btn.addEventListener('click', () => window.open('https://t.me/+98uEGJg1GqMxM2Ey', '_blank'));
+                                setTimeout(() => btn.classList.add('visible'), 50);
+                                for (let i = 0; i < 80; i++) {
+                                    let p = document.createElement('div');
+                                    p.className = 'black-particle';
+                                    p.style.left = Math.random() * 100 + '%';
+                                    p.style.top = Math.random() * 100 + '%';
+                                    p.style.width = Math.random() * 8 + 2 + 'px';
+                                    p.style.height = p.style.width;
+                                    p.style.animationDuration = (Math.random() * 0.1 + 0.03) + 's';
+                                    whiteScreen.appendChild(p);
+                                    setTimeout(() => p.classList.add('visible'), 100 + i * 10);
+                                }
+                                whiteScreen.style.opacity = '1';
+                            }, 200);
+                        }, 2000);
+                    });
+                });
+            }
+            function startVortex(callback) {
+                vortexScene.classList.add('active');
+                const c = document.getElementById('vortexFinalCanvas'), ctx = c.getContext('2d');
+                let w, h, parts = [], intensity = 0;
+                function resize() {
+                    w = innerWidth; h = innerHeight;
+                    c.width = w; c.height = h;
+                    parts = [];
+                    for (let i = 0; i < 300; i++) parts.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 4 + 2, s: 1 + Math.random() * 3, trail: [], tl: Math.floor(5 + Math.random() * 10) });
+                }
+                function update() {
+                    if (!ctx) return;
+                    ctx.clearRect(0, 0, w, h);
+                    const cx = w / 2, cy = h / 2;
+                    intensity += 0.008;
+                    let sp = Math.min(22, 0.5 + intensity * 2.5);
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < 50; i++) {
+                        let a = (Date.now() * 0.01 + i * 0.3) % (Math.PI * 2), rad = 50 + intensity * 80,
+                            x1 = cx + Math.cos(a) * rad, y1 = cy + Math.sin(a) * rad,
+                            x2 = cx + Math.cos(a + 0.2) * (rad + 100), y2 = cy + Math.sin(a + 0.2) * (rad + 100);
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.strokeStyle = `rgba(255,200,100,${0.2 + intensity * 0.3})`;
+                        ctx.lineWidth = 2 + intensity * 4;
+                        ctx.stroke();
+                    }
+                    for (let p of parts) {
+                        let dx = cx - p.x, dy = cy - p.y, dist = Math.hypot(dx, dy);
+                        if (dist > 5) {
+                            let ang = Math.atan2(dy, dx), f = 0.03 + sp * 0.005;
+                            p.x += Math.cos(ang) * f * p.s;
+                            p.y += Math.sin(ang) * f * p.s;
+                            let tang = ang + Math.PI / 2, sw = sp * 0.02;
+                            p.x += Math.cos(tang) * sw * p.s;
+                            p.y += Math.sin(tang) * sw * p.s;
+                        } else {
+                            p.x = Math.random() * w;
+                            p.y = Math.random() * h;
+                        }
+                        p.trail.unshift({ x: p.x, y: p.y });
+                        if (p.trail.length > p.tl) p.trail.pop();
+                        for (let i = 0; i < p.trail.length; i++) {
+                            let t = p.trail[i], op = 1 - (i / p.tl) * 0.8;
+                            ctx.beginPath();
+                            ctx.arc(t.x, t.y, p.r * (1 - i / p.tl), 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(255,255,255,${0.4 + intensity * 0.5 * op})`;
+                            ctx.fill();
+                        }
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255,255,255,${0.9 + intensity * 0.5})`;
+                        ctx.fill();
+                    }
+                    let grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 80 + intensity * 100);
+                    grad.addColorStop(0, `rgba(255,200,100,0.9)`);
+                    grad.addColorStop(0.4, `rgba(255,150,50,0.7)`);
+                    grad.addColorStop(0.7, `rgba(255,100,50,0.4)`);
+                    grad.addColorStop(1, `rgba(255,255,255,0)`);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 80 + intensity * 100, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.restore();
+                    requestAnimationFrame(update);
+                }
+                window.addEventListener('resize', () => resize());
+                resize();
+                update();
+                setTimeout(() => {
+                    vortexScene.classList.remove('active');
+                    if (callback) callback();
+                }, 4000);
+            }
+            function startPreparation(cb) {
+                let step = 0;
+                function next() {
+                    if (step < prepMsgs.length) {
+                        prepMsg.textContent = prepMsgs[step];
+                        prepPercent.textContent = `[${Math.floor((step + 1) / prepMsgs.length * 100)}%]`;
+                        step++;
+                        setTimeout(next, 500 + Math.random() * 400);
+                    } else {
+                        prepMsg.textContent = "Загрузка завершена. Запуск...";
+                        prepPercent.textContent = "[100%]";
+                        setTimeout(cb, 800);
+                    }
+                }
+                next();
+            }
+            const prepMsgs = ["Инициализация кластеров...", "Загрузка модулей...", "Проверка данных...", "Оптимизация каналов...", "Прогрев узлов...", "Синхронизация...", "Активация протоколов...", "Финальная проверка...", "Готовность 99.9%..."];
+
+            // ========== ОСТАЛЬНЫЕ ЭФФЕКТЫ ==========
+            setInterval(() => {
+                let ghost = document.createElement('div');
+                ghost.className = 'ghost-silhouette';
+                let size = 80 + Math.random() * 120;
+                ghost.style.width = size + 'px';
+                ghost.style.height = size + 'px';
+                ghost.style.left = Math.random() * (window.innerWidth - size) + 'px';
+                ghost.style.top = Math.random() * (window.innerHeight - size) + 'px';
+                document.body.appendChild(ghost);
+                setTimeout(() => ghost.style.opacity = '0.6', 10);
+                setTimeout(() => {
+                    ghost.style.opacity = '0';
+                    setTimeout(() => ghost.remove(), 500);
+                }, 8000);
+            }, 15000);
+            document.querySelectorAll('#timer span').forEach(span => {
+                span.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.body.classList.add('glass-break');
+                    setTimeout(() => document.body.classList.remove('glass-break'), 300);
+                    incrementClicks();
+                });
+            });
+            function applyTimeOfDay() {
+                let hour = new Date().getHours();
+                let forest = document.querySelector('.forest-layer');
+                if (hour < 6 || hour > 20) forest.style.filter = 'grayscale(100%) brightness(0.2) contrast(1.3)';
+                else forest.style.filter = 'grayscale(100%) brightness(0.35) contrast(1.2)';
+            }
+            applyTimeOfDay();
+            setInterval(applyTimeOfDay, 60000);
+            document.getElementById('statsBtn').addEventListener('click', () => { document.getElementById('statsModal').classList.add('active'); incrementClicks(); });
+            document.getElementById('closeStatsBtn').addEventListener('click', () => document.getElementById('statsModal').classList.remove('active'));
+            document.getElementById('profileBtn').addEventListener('click', () => { renderProfile(); document.getElementById('profileModal').classList.add('active'); });
+            document.getElementById('closeProfileBtn').addEventListener('click', () => document.getElementById('profileModal').classList.remove('active'));
+            document.getElementById('archiveBtn').addEventListener('click', () => document.getElementById('archiveModal').classList.add('active'));
+            document.getElementById('closeArchiveBtn').addEventListener('click', () => document.getElementById('archiveModal').classList.remove('active'));
+
+            // ========== АНИМАЦИЯ ВХОДА (дисклеймер) ==========
+            const introLayer = document.getElementById('introLayer'), waveTextContainer = document.getElementById('waveText'), splitLine = document.getElementById('splitLine'), typewriterContainer = document.getElementById('typewriterContainer'), nameInputContainerElem = document.getElementById('nameInputContainer'), userNameInputElem = document.getElementById('userNameInput'), saveNameBtnElem = document.getElementById('saveNameBtn'), agreeBtnElem = document.getElementById('agreeBtn'), spinnerElem = document.getElementById('spinner'), mainSiteElem = document.getElementById('mainSite');
+            const waveTextStr = "MIXUN PRODUCTS", waveWords = waveTextStr.split(' ');
+            let globalIdx = 0;
+            waveWords.forEach((word, wIdx) => {
+                let wordSpan = document.createElement('span');
+                wordSpan.className = 'word';
+                word.split('').forEach(letter => {
+                    let letterSpan = document.createElement('span');
+                    letterSpan.textContent = letter;
+                    letterSpan.className = 'wave-letter';
+                    letterSpan.style.setProperty('--i', globalIdx);
+                    wordSpan.appendChild(letterSpan);
+                    globalIdx++;
+                });
+                waveTextContainer.appendChild(wordSpan);
+                if (wIdx < waveWords.length - 1) waveTextContainer.appendChild(document.createTextNode(' '));
+            });
+            setTimeout(() => splitLine.classList.add('expanded'), 19000);
+            const disclaimerLines = ["Этот проект является шуточным и создан исключительно в развлекательных целях.", "Все персонажи, события и названия вымышлены. Любые совпадения случайны.", "Проект не преследует цели оскорбить или ввести в заблуждение."];
+            let lineIdx = 0, charIdx = 0, currentLineEl = null;
+            function typeNext() {
+                if (lineIdx >= disclaimerLines.length) {
+                    nameInputContainerElem.classList.add('visible');
+                    return;
+                }
+                if (!currentLineEl) {
+                    currentLineEl = document.createElement('div');
+                    currentLineEl.className = 'typewriter-line';
+                    typewriterContainer.appendChild(currentLineEl);
+                }
+                const line = disclaimerLines[lineIdx];
+                if (charIdx < line.length) {
+                    currentLineEl.textContent += line[charIdx];
+                    charIdx++;
+                    setTimeout(typeNext, 40);
+                } else {
+                    const cursor = document.createElement('span');
+                    cursor.className = 'typewriter-cursor';
+                    currentLineEl.appendChild(cursor);
+                    setTimeout(() => {
+                        cursor.remove();
+                        lineIdx++;
+                        charIdx = 0;
+                        currentLineEl = null;
+                        typeNext();
+                    }, 300);
+                }
+            }
+            setTimeout(typeNext, 20000);
+            setTimeout(() => spinnerElem.classList.add('hide'), 20000);
+            if (userName) {
+                userNameInputElem.value = userName;
+                document.getElementById('greetingMessage').innerHTML = `привет, ${userName} · глава 3 · обратный отсчёт`;
+            }
+            saveNameBtnElem.addEventListener('click', () => {
+                let newName = userNameInputElem.value.trim();
+                if (newName) {
+                    userName = newName;
+                    localStorage.setItem('userName', userName);
+                    document.getElementById('greetingMessage').innerHTML = `привет, ${userName} · глава 3 · обратный отсчёт`;
+                    showBottomNotification(`Имя сохранено: ${userName}`);
+                }
+                nameInputContainerElem.classList.remove('visible');
+                agreeBtnElem.classList.add('visible');
+            });
+            agreeBtnElem.addEventListener('click', () => {
+                introLayer.style.opacity = '0';
+                setTimeout(() => {
+                    introLayer.style.display = 'none';
+                    mainSiteElem.style.display = 'block';
+                }, 800);
+            });
+
+            let afterPremiere = false;
+            setInterval(() => {
+                let now = Date.now();
+                if (now > targetDate && !afterPremiere) {
+                    afterPremiere = true;
+                    let diff = now - targetDate;
+                    let days = Math.floor(diff / 86400000), hours = Math.floor((diff % 86400000) / 3600000), mins = Math.floor((diff % 3600000) / 60000);
+                    document.querySelector('.timer-label').innerHTML = `Глава вышла ${days}д ${hours}ч ${mins}м назад`;
+                }
+            }, 60000);
+
+            // Цветовая палитра и вихрь на главной
+            const themeSelect = document.getElementById('themeSelect');
+            const themes = {
+                darkblue: { bg: '#030c17', card: 'rgba(3,12,23,0.8)', border: '#1a3a4a', text1: '#c0e0ff', text2: '#8ab3cc', vortex: 'rgba(100,150,200,0.3)' },
+                black: { bg: '#000000', card: 'rgba(0,0,0,0.7)', border: '#444', text1: '#eee', text2: '#ccc', vortex: 'rgba(180,180,200,0.3)' },
+                darkgrey: { bg: '#1a1a1a', card: 'rgba(30,30,30,0.7)', border: '#666', text1: '#f0f0f0', text2: '#ccc', vortex: 'rgba(200,200,220,0.4)' },
+                darkgreen: { bg: '#0a2a1a', card: 'rgba(10,40,20,0.7)', border: '#3a6a3a', text1: '#d0ffc0', text2: '#b0e0a0', vortex: 'rgba(100,200,100,0.3)' },
+                charcoal: { bg: '#2c2c2c', card: 'rgba(40,40,40,0.7)', border: '#777', text1: '#eaeaea', text2: '#bbb', vortex: 'rgba(150,150,170,0.3)' }
+            };
+            function applyTheme(theme) {
+                let t = themes[theme];
+                if (!t) return;
+                let root = document.documentElement;
+                root.style.setProperty('--bg-base', t.bg);
+                root.style.setProperty('--card-bg', t.card);
+                root.style.setProperty('--border-color', t.border);
+                root.style.setProperty('--text-primary', t.text1);
+                root.style.setProperty('--text-secondary', t.text2);
+                root.style.setProperty('--vortex-color', t.vortex);
+                document.body.style.backgroundColor = t.bg;
+                localStorage.setItem('systemTheme', theme);
+                showBottomNotification(`Тема изменена на ${theme}`);
+            }
+            const savedTheme = localStorage.getItem('systemTheme');
+            if (savedTheme && themes[savedTheme]) {
+                themeSelect.value = savedTheme;
+                applyTheme(savedTheme);
+            } else {
+                themeSelect.value = 'darkblue';
+                applyTheme('darkblue');
+            }
+            themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+            const vortexCanvasMain = document.getElementById('vortexCanvas');
+            let vortexCtxMain = vortexCanvasMain.getContext('2d'), vortexPartsMain = [], vortexAnimMain = null;
+            function initMainVortex() {
+                let w = innerWidth, h = innerHeight;
+                vortexCanvasMain.width = w;
+                vortexCanvasMain.height = h;
+                vortexPartsMain = [];
+                for (let i = 0; i < 200; i++) vortexPartsMain.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 3 + 1, speed: 0.5 + Math.random() * 2 });
+                function draw() {
+                    if (!vortexCtxMain) return;
+                    vortexCtxMain.clearRect(0, 0, w, h);
+                    let cx = w / 2, cy = h / 2, color = getComputedStyle(document.documentElement).getPropertyValue('--vortex-color').trim();
+                    for (let p of vortexPartsMain) {
+                        let dx = cx - p.x, dy = cy - p.y;
+                        if (Math.hypot(dx, dy) > 10) {
+                            let ang = Math.atan2(dy, dx);
+                            p.x += Math.cos(ang) * p.speed * 0.3;
+                            p.y += Math.sin(ang) * p.speed * 0.3;
+                        } else {
+                            p.x = Math.random() * w;
+                            p.y = Math.random() * h;
+                        }
+                        vortexCtxMain.beginPath();
+                        vortexCtxMain.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        vortexCtxMain.fillStyle = color;
+                        vortexCtxMain.fill();
+                    }
+                    vortexAnimMain = requestAnimationFrame(draw);
+                }
+                if (vortexAnimMain) cancelAnimationFrame(vortexAnimMain);
+                draw();
+            }
+            window.addEventListener('resize', () => initMainVortex());
+            initMainVortex();
+            if (checkBan()) return;
+            updateStatsUI();
+        })();
+    </script>
+</body>
+</html>
